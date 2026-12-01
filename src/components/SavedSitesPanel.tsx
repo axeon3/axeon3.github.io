@@ -66,7 +66,7 @@ export function SavedSitesPanel({
       return 'Sign-in popup was closed before completing.';
     }
     if (message.includes('api-key-not-valid')) {
-      return 'Firebase Auth API key is invalid or restricted (auth/api-key-not-valid). Please verify the Web API key for this Firebase project in Google Cloud Console / firebase-applet-config.json.';
+      return 'Firebase Auth API key is invalid or restricted (auth/api-key-not-valid). Verify the rotated Web API key for gen-lang-client-0427491063 (HTTP referrer & Identity Toolkit + Token Service APIs) in VITE_FIREBASE_API_KEY / FIREBASE_API_KEY.';
     }
     if (message.includes('the client is offline')) {
       return 'Cloud Firestore is offline or unreachable (often caused by an invalid/restricted Firebase API key or network block).';

@@ -209,14 +209,14 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
   },
   {
     id: 'dynamic-scopes',
-    term: 'Standard / Dynamic OAuth Scopes',
-    simpleName: 'Ask-Only-When-Needed Permissions',
+    term: 'Least-Privilege Firebase Auth Scopes',
+    simpleName: 'Minimal Sign-In Permissions',
     category: 'security',
-    shortMeaning: 'Permissions requested one at a time at runtime only when you click a feature that needs them.',
+    shortMeaning: 'Rotated Firebase Web API key locked strictly to Identity Toolkit & Token Service.',
     explanation:
-      'Instead of asking for full access to your entire Google Drive and Gmail upfront, the app starts with minimal read permissions. When you click Export, Send Email, or Delete, it asks for just that specific permission at that moment.',
-    whereUsed: 'Google Drive & Gmail tabs',
-    relatedTab: 'drive',
+      'After purging static firebase-applet-config.json credentials, browser sign-in requests only basic Google identity verification for private Firestore site sync—with HTTP referrer restrictions enforced in Google Cloud Console.',
+    whereUsed: 'Firebase Login & Saved Sites tab',
+    relatedTab: 'saved',
   },
   {
     id: 'policy-role-consent',
@@ -226,7 +226,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     shortMeaning: 'Every token is checked against what you approved, what the app allows, and your chosen role.',
     explanation:
       '1) User Consent: Did you approve the permission in Google’s popup? 2) Policy Allowlist: Is this scope on the app’s approved least-privilege list? 3) Session Role: Does your active role (Observer, Flight Controller, or Mission Admin) allow that action?',
-    whereUsed: 'Dynamic Scopes panel in Drive & Gmail',
-    relatedTab: 'gmail',
+    whereUsed: 'Server Token Introspection & Security Audit',
+    relatedTab: 'compliance',
   },
 ];

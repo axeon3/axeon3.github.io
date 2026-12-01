@@ -5,7 +5,7 @@ import {
   getScopeSpec,
   isRoleSufficientForScope,
   type SessionRole,
-} from '../services/googleDriveAuth';
+} from './RuntimeScopesCard';
 
 export interface PendingScopeRequest {
   scope: string;

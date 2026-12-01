@@ -1,0 +1,43 @@
+## 99-artex-web-exec.rules
+## Detects web server UIDs (www-data=33, nginx=101, nginx-rhel=998) spawning downloaders,
+## reverse-shell utilities, reconnaissance tools, or interactive interpreters.
+
+# 1. Delete any previously loaded rules, ignore missing-file watch errors so optional tools
+#    do not abort loading prior to `-e 2`, and set kernel audit buffer size
+-D
+-i
+-b 8192
+
+# 2. Failure mode: 1 = printk on buffer overflow (use 2 to kernel-panic if strict compliance requires zero log loss)
+-f 1
+
+# 3. Monitor all execve/execveat syscalls initiated by web service UIDs (64-bit & 32-bit)
+-a always,exit -F arch=b64 -S execve,execveat -F uid=33 -k artex_web_exec
+-a always,exit -F arch=b32 -S execve,execveat -F uid=33 -k artex_web_exec
+-a always,exit -F arch=b64 -S execve,execveat -F uid=101 -k artex_web_exec
+-a always,exit -F arch=b32 -S execve,execveat -F uid=101 -k artex_web_exec
+-a always,exit -F arch=b64 -S execve,execveat -F uid=998 -k artex_web_exec
+-a always,exit -F arch=b32 -S execve,execveat -F uid=998 -k artex_web_exec
+
+# 4. High-fidelity binary watches for ARTEX downloader, C2, and recon utilities
+-w /usr/bin/curl -p x -k artex_net_tool
+-w /usr/bin/wget -p x -k artex_net_tool
+-w /usr/bin/nc -p x -k artex_c2_tool
+-w /usr/bin/ncat -p x -k artex_c2_tool
+-w /usr/bin/netcat -p x -k artex_c2_tool
+-w /usr/bin/socat -p x -k artex_c2_tool
+-w /usr/bin/nmap -p x -k artex_recon_tool
+
+# 5. Monitor shell & scripting interpreter execution from web-tier UIDs
+-a always,exit -F arch=b64 -S execve,execveat -F path=/bin/sh -F uid=33 -k artex_web_shell
+-a always,exit -F arch=b64 -S execve,execveat -F path=/bin/bash -F uid=33 -k artex_web_shell
+-a always,exit -F arch=b64 -S execve,execveat -F path=/bin/dash -F uid=33 -k artex_web_shell
+-a always,exit -F arch=b64 -S execve,execveat -F path=/usr/bin/python3 -F uid=33 -k artex_web_shell
+-a always,exit -F arch=b64 -S execve,execveat -F path=/usr/bin/perl -F uid=33 -k artex_web_shell
+
+# 6. Protect auditd configuration and logs from tampering
+-w /etc/audit/ -p wa -k audit_config_tamper
+-w /var/log/audit/ -p wa -k audit_log_tamper
+
+# 7. Make the configuration IMMUTABLE (must be the final line; requires reboot to modify)
+-e 2

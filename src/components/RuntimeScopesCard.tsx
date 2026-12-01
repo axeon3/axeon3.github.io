@@ -1,14 +1,61 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react';
-import {
-  SESSION_ROLE_INFO,
-  formatScopeShort,
-  isRoleSufficientForScope,
-  isScopeSatisfied,
-  type DynamicScopeSpec,
-  type SessionRole,
-  type TokenEvaluationState,
-} from '../services/googleDriveAuth';
+
+export type SessionRole = 'observer' | 'operator' | 'admin';
+
+export interface DynamicScopeSpec {
+  scope: string;
+  capability: string;
+  label: string;
+  description: string;
+  minRole: SessionRole;
+}
+
+export interface TokenEvaluationState {
+  grantedScopes: string[];
+  rawConsentScopes: string[];
+  deniedScopes: string[];
+  issuerSource?: string;
+  expiresAtMs?: number | null;
+}
+
+export const SESSION_ROLE_INFO: Record<SessionRole, { label: string; rank: number; description: string }> = {
+  observer: {
+    label: 'Observer',
+    rank: 1,
+    description: 'Read-only inspection role.',
+  },
+  operator: {
+    label: 'Flight Controller',
+    rank: 2,
+    description: 'Read and standard write/export operations.',
+  },
+  admin: {
+    label: 'Mission Admin',
+    rank: 3,
+    description: 'Full administrative scope ceiling.',
+  },
+};
+
+const POLICY_SPECS: Record<string, DynamicScopeSpec> = {};
+
+export function formatScopeShort(scope: string): string {
+  return scope.replace(/^https:\/\/www\.googleapis\.com\/auth\//, '');
+}
+
+export function getScopeSpec(scope: string): DynamicScopeSpec | undefined {
+  return POLICY_SPECS[scope];
+}
+
+export function isRoleSufficientForScope(role: SessionRole, scope: string): boolean {
+  const spec = getScopeSpec(scope);
+  const minRole: SessionRole = spec?.minRole || 'admin';
+  return SESSION_ROLE_INFO[role].rank >= SESSION_ROLE_INFO[minRole].rank;
+}
+
+export function isScopeSatisfied(grantedScopes: string[], requiredScope: string): boolean {
+  return grantedScopes.includes(requiredScope);
+}
 
 interface RuntimeScopesCardProps {
   specs: readonly DynamicScopeSpec[];

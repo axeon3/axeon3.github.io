@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { User } from 'firebase/auth';
 import { Download, ExternalLink, RefreshCw, X } from 'lucide-react';
 import {
   BasemapMode,
@@ -6,6 +7,7 @@ import {
   InspectorTab,
   NASA_COMPLIANCE_CHECKS,
 } from '../data/clpsMissions';
+import type { SavedLunarSite } from '../firebase';
 import {
   IAU2015_MOON,
   computeLanderQuaternion,
@@ -14,10 +16,11 @@ import {
   wgs84RadialErrorKm,
 } from '../engine/selenodesy';
 import type { SampledEntityState } from '../workers/czmlWorker';
+import type { CustomCoordsValue } from './BottomDock';
 import { PayloadChart } from './PayloadCharts';
 import { EphemerisPanel } from './EphemerisPanel';
-import { DrivePanel } from './DrivePanel';
-import { GmailPanel } from './GmailPanel';
+import { SavedSitesPanel } from './SavedSitesPanel';
+import { GlossaryPanel } from './GlossaryPanel';
 import { ThankYouPanel } from './ThankYouPanel';
 
 interface PDSFileItem {
@@ -59,6 +62,15 @@ interface ServerHealth {
   referenceFrame: string;
   moonMeanRadiusM: number;
   uptimeSec: number;
+  securityPosture?: {
+    cloudflareRealIp?: {
+      header: string;
+      recursive: boolean;
+      trustedIpv4Cidrs: number;
+      trustedIpv6Cidrs: number;
+    };
+    webApiKeyPolicy?: string;
+  };
   caches: {
     wmts: { entries: number; hits: number; misses: number; totalBytes: number };
     pds: { entries: number; hits: number; misses: number; totalBytes: number };
@@ -88,12 +100,26 @@ interface InspectorDrawerProps {
   selectedMission: CLPSMission;
   onSelectMission: (id: string) => void;
   solarLonDeg: number;
+  solarLatDeg?: number;
+  dateTimeUtc: string;
+  onChangeDateTimeUtc: (next: string) => void;
+  onSetNowUtc: () => void;
+  customCoords?: CustomCoordsValue;
+  onApplyCustomCoords?: (next: CustomCoordsValue, flyTo?: boolean) => void;
+  pickOnMoon?: boolean;
+  onTogglePickOnMoon?: () => void;
   basemapMode: BasemapMode;
   onChangeBasemap: (mode: BasemapMode) => void;
   qmStats: QmStats | null;
   czmlSummary: { parseMs: number; entityCount: number };
   czmlStates: SampledEntityState[];
   rawCzmlPackets: unknown[];
+  firebaseUser: User | null;
+  firebaseAuthReady: boolean;
+  savedSites: SavedLunarSite[];
+  firebaseSyncError: string | null;
+  onLoadSavedSite: (site: SavedLunarSite) => void;
+  simpleMode?: boolean;
 }
 
 const TAB_LIST: { id: InspectorTab; label: string }[] = [
@@ -102,8 +128,8 @@ const TAB_LIST: { id: InspectorTab; label: string }[] = [
   { id: 'matrix', label: 'Missions' },
   { id: 'czml', label: 'CZML' },
   { id: 'pds', label: 'PDS ODE' },
-  { id: 'drive', label: 'Drive' },
-  { id: 'gmail', label: 'Gmail' },
+  { id: 'saved', label: 'Saved' },
+  { id: 'glossary', label: 'Glossary' },
   { id: 'compliance', label: 'Compliance' },
   { id: 'thank-you', label: 'Thank You' },
 ];
@@ -116,12 +142,23 @@ export function InspectorDrawer({
   selectedMission,
   onSelectMission,
   solarLonDeg,
+  solarLatDeg = 0,
+  dateTimeUtc,
+  onChangeDateTimeUtc,
+  onSetNowUtc,
+  onApplyCustomCoords,
   basemapMode,
   onChangeBasemap,
   qmStats,
   czmlSummary,
   czmlStates,
   rawCzmlPackets,
+  firebaseUser,
+  firebaseAuthReady,
+  savedSites,
+  firebaseSyncError,
+  onLoadSavedSite,
+  simpleMode = true,
 }: InspectorDrawerProps) {
   const [hemisphereFilter, setHemisphereFilter] = useState<string>('All');
   const [pdsDataset, setPdsDataset] = useState<
@@ -493,7 +530,15 @@ export function InspectorDrawer({
           </div>
         )}
 
-        {activeTab === 'ephemeris' && <EphemerisPanel mission={selectedMission} />}
+        {activeTab === 'ephemeris' && (
+          <EphemerisPanel
+            mission={selectedMission}
+            dateTimeUtc={dateTimeUtc}
+            onChangeDateTimeUtc={onChangeDateTimeUtc}
+            onSetNowUtc={onSetNowUtc}
+            simpleMode={simpleMode}
+          />
+        )}
 
         {activeTab === 'czml' && (
           <div className="space-y-4">
@@ -757,22 +802,23 @@ export function InspectorDrawer({
           </div>
         )}
 
-        {activeTab === 'drive' && (
-          <DrivePanel
+        {activeTab === 'saved' && (
+          <SavedSitesPanel
+            user={firebaseUser}
+            authReady={firebaseAuthReady}
+            savedSites={savedSites}
+            syncError={firebaseSyncError}
             selectedMission={selectedMission}
-            solarLonDeg={solarLonDeg}
-            qmStats={qmStats}
-            czmlStates={czmlStates}
-            rawCzmlPackets={rawCzmlPackets}
+            dateTimeUtc={dateTimeUtc}
+            basemapMode={basemapMode}
+            onLoadSavedSite={onLoadSavedSite}
+            onSaveCoords={onApplyCustomCoords ? (coords) => onApplyCustomCoords(coords, true) : undefined}
+            simpleMode={simpleMode}
           />
         )}
 
-        {activeTab === 'gmail' && (
-          <GmailPanel
-            selectedMission={selectedMission}
-            solarLonDeg={solarLonDeg}
-            czmlStates={czmlStates}
-          />
+        {activeTab === 'glossary' && (
+          <GlossaryPanel simpleMode={simpleMode} onJumpToTab={onChangeTab} />
         )}
 
         {activeTab === 'compliance' && (
@@ -818,6 +864,16 @@ export function InspectorDrawer({
                       {health.referenceFrame} ({health.moonMeanRadiusM.toLocaleString()} m)
                     </span>
                   </div>
+                  {health.securityPosture?.cloudflareRealIp && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Cloudflare Real-IP:</span>
+                      <span className="text-emerald-400">
+                        {health.securityPosture.cloudflareRealIp.header} (
+                        {health.securityPosture.cloudflareRealIp.trustedIpv4Cidrs} v4 +{' '}
+                        {health.securityPosture.cloudflareRealIp.trustedIpv6Cidrs} v6 CIDRs)
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <span className="text-slate-400">WMTS Tile Cache:</span>
                     <span>

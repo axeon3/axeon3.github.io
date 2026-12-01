@@ -1,12 +1,17 @@
-import { getApps, initializeApp } from 'firebase/app';
+import { FirebaseApp, getApps, initializeApp } from 'firebase/app';
 import {
+  Auth,
   GoogleAuthProvider,
   User,
   getAuth,
+  getRedirectResult,
+  onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from 'firebase/auth';
 import {
+  Firestore,
   Timestamp,
   collection,
   deleteDoc,
@@ -21,15 +26,144 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import firebaseConfig from '../firebase-applet-config.json';
 import type { BasemapMode } from './data/clpsMissions';
 
-export const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
+export interface FirebaseRuntimeConfig {
+  apiKey: string;
+  authDomain: string;
+  projectId: string;
+  appId?: string;
+  storageBucket?: string;
+  messagingSenderId?: string;
+  firestoreDatabaseId?: string;
+}
 
+const DEFAULT_PROJECT_ID = 'gen-lang-client-0427491063';
+
+function readBuildTimeFirebaseConfig(): FirebaseRuntimeConfig | null {
+  const env = import.meta.env || {};
+  const apiKey = String(env.VITE_FIREBASE_API_KEY || '').trim();
+  if (!apiKey) return null;
+  const projectId = String(env.VITE_FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID).trim();
+  const authDomain = String(
+    env.VITE_FIREBASE_AUTH_DOMAIN || `${projectId}.firebaseapp.com`
+  ).trim();
+  const appId = String(env.VITE_FIREBASE_APP_ID || '').trim();
+  const storageBucket = String(
+    env.VITE_FIREBASE_STORAGE_BUCKET || `${projectId}.firebasestorage.app`
+  ).trim();
+  const messagingSenderId = String(env.VITE_FIREBASE_MESSAGING_SENDER_ID || '').trim();
+  const firestoreDatabaseId = String(env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || '(default)').trim();
+
+  return {
+    apiKey,
+    authDomain,
+    projectId,
+    ...(appId ? { appId } : {}),
+    ...(storageBucket ? { storageBucket } : {}),
+    ...(messagingSenderId ? { messagingSenderId } : {}),
+    firestoreDatabaseId,
+  };
+}
+
+let firebaseAppInstance: FirebaseApp | null = null;
+let firestoreInstance: Firestore | null = null;
+let authInstance: Auth | null = null;
+let initPromise: Promise<boolean> | null = null;
+
+// Least-privilege Google sign-in: Identity Toolkit & Token Service only (zero Drive/Gmail scopes)
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+function initFromConfig(cfg: FirebaseRuntimeConfig): boolean {
+  if (authInstance && firestoreInstance && firebaseAppInstance) return true;
+  if (!cfg.apiKey) return false;
+
+  const { firestoreDatabaseId, ...sdkConfig } = cfg;
+  firebaseAppInstance = getApps().length > 0 ? getApps()[0] : initializeApp(sdkConfig);
+  firestoreInstance =
+    firestoreDatabaseId && firestoreDatabaseId !== '(default)'
+      ? getFirestore(firebaseAppInstance, firestoreDatabaseId)
+      : getFirestore(firebaseAppInstance);
+  authInstance = getAuth(firebaseAppInstance);
+
+  // Resolve any pending OAuth redirect flow transparently
+  void getRedirectResult(authInstance).catch((err) => {
+    console.warn('Firebase redirect sign-in check:', err);
+  });
+  void testConnection(firestoreInstance);
+  return true;
+}
+
+export function isFirebaseConfigured(): boolean {
+  return Boolean(authInstance && firestoreInstance);
+}
+
+export async function ensureFirebaseReady(): Promise<boolean> {
+  if (authInstance && firestoreInstance) return true;
+  const buildCfg = readBuildTimeFirebaseConfig();
+  if (buildCfg) {
+    return initFromConfig(buildCfg);
+  }
+  if (!initPromise) {
+    initPromise = (async () => {
+      try {
+        const res = await fetch('/api/auth/firebase-config', { cache: 'no-store' });
+        if (!res.ok) return false;
+        const payload = (await res.json()) as {
+          configured?: boolean;
+          config?: FirebaseRuntimeConfig | null;
+        };
+        if (payload?.configured && payload.config?.apiKey) {
+          return initFromConfig(payload.config);
+        }
+      } catch {
+        // Running as static bundle without backend or env key not yet set
+      }
+      return false;
+    })();
+  }
+  const ok = await initPromise;
+  if (!ok) {
+    // Allow retry on subsequent sign-in attempts if config becomes available
+    initPromise = null;
+  }
+  return ok;
+}
+
+export function onFirebaseAuthStateChanged(
+  callback: (user: User | null, configured: boolean) => void
+): () => void {
+  let cancelled = false;
+  let unsubInner: (() => void) | null = null;
+
+  void ensureFirebaseReady().then((ready) => {
+    if (cancelled) return;
+    if (!ready || !authInstance) {
+      callback(null, false);
+      return;
+    }
+    unsubInner = onAuthStateChanged(authInstance, (user) => {
+      if (!cancelled) {
+        callback(user, true);
+      }
+    });
+  });
+
+  return () => {
+    cancelled = true;
+    if (unsubInner) unsubInner();
+  };
+}
+
+function requireFirestore(): Firestore {
+  if (!firestoreInstance) {
+    throw new Error(
+      'Firebase is not configured. Provide rotated VITE_FIREBASE_API_KEY (or runtime FIREBASE_API_KEY on Cloud Run).'
+    );
+  }
+  return firestoreInstance;
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -62,16 +196,17 @@ export function handleFirestoreError(
   operationType: OperationType,
   path: string | null
 ): never {
+  const currentUser = authInstance?.currentUser ?? null;
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
+      userId: currentUser?.uid,
+      email: currentUser?.email,
+      emailVerified: currentUser?.emailVerified,
+      isAnonymous: currentUser?.isAnonymous,
+      tenantId: currentUser?.tenantId,
       providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
+        currentUser?.providerData?.map((provider) => ({
           providerId: provider.providerId,
           email: provider.email,
         })) || [],
@@ -83,16 +218,15 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
-async function testConnection() {
+async function testConnection(dbRef: Firestore) {
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    await getDocFromServer(doc(dbRef, 'test', 'connection'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
       console.error('Please check your Firebase configuration.');
     }
   }
 }
-void testConnection();
 
 export const SITE_CONSTRAINTS = {
   ID_PATTERN: /^[a-zA-Z0-9_-]+$/,
@@ -157,19 +291,36 @@ function sanitizeSiteInput(input: SaveLunarSiteInput) {
   };
 }
 
-export async function signInWithFirebaseGoogle(): Promise<User> {
-  const cred = await signInWithPopup(auth, googleProvider);
-  return cred.user;
+export async function signInWithFirebaseGoogle(): Promise<User | null> {
+  const ready = await ensureFirebaseReady();
+  if (!ready || !authInstance) {
+    throw new Error(
+      'Firebase Auth is not configured yet. Set rotated VITE_FIREBASE_API_KEY (or runtime FIREBASE_API_KEY on Cloud Run).'
+    );
+  }
+  try {
+    const cred = await signInWithPopup(authInstance, googleProvider);
+    return cred.user;
+  } catch (err) {
+    const code = (err as { code?: string })?.code || '';
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      await signInWithRedirect(authInstance, googleProvider);
+      return null;
+    }
+    throw err;
+  }
 }
 
 export async function signOutFirebase(): Promise<void> {
-  await signOut(auth);
+  if (!authInstance) return;
+  await signOut(authInstance);
 }
 
 export async function syncUserPrivateProfile(user: User): Promise<void> {
   if (!user.emailVerified || !user.email) return;
+  const dbRef = requireFirestore();
   const profilePath = `users/${user.uid}/private/profile`;
-  const profileRef = doc(db, 'users', user.uid, 'private', 'profile');
+  const profileRef = doc(dbRef, 'users', user.uid, 'private', 'profile');
 
   const safeDisplayName = (user.displayName || user.email.split('@')[0] || 'Lunar Explorer')
     .trim()
@@ -214,8 +365,15 @@ export function subscribeSavedSites(
   onData: (sites: SavedLunarSite[]) => void,
   onError: (err: Error) => void
 ): () => void {
+  if (!firestoreInstance) {
+    onData([]);
+    return () => {};
+  }
   const collectionPath = `users/${userId}/sites`;
-  const q = query(collection(db, 'users', userId, 'sites'), where('ownerId', '==', userId));
+  const q = query(
+    collection(firestoreInstance, 'users', userId, 'sites'),
+    where('ownerId', '==', userId)
+  );
 
   return onSnapshot(
     q,
@@ -252,6 +410,7 @@ export function subscribeSavedSites(
 }
 
 export async function saveLunarSite(userId: string, input: SaveLunarSiteInput): Promise<string> {
+  const dbRef = requireFirestore();
   const siteId = `site_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   if (!SITE_CONSTRAINTS.ID_PATTERN.test(siteId)) {
     throw new Error('Invalid generated site ID');
@@ -260,7 +419,7 @@ export async function saveLunarSite(userId: string, input: SaveLunarSiteInput): 
   const clean = sanitizeSiteInput(input);
 
   try {
-    await setDoc(doc(db, 'users', userId, 'sites', siteId), {
+    await setDoc(doc(dbRef, 'users', userId, 'sites', siteId), {
       ownerId: userId,
       ...clean,
       createdAt: serverTimestamp(),
@@ -277,6 +436,7 @@ export async function updateLunarSite(
   siteId: string,
   input: SaveLunarSiteInput
 ): Promise<void> {
+  const dbRef = requireFirestore();
   if (!SITE_CONSTRAINTS.ID_PATTERN.test(siteId) || siteId.length > SITE_CONSTRAINTS.ID_MAX_LEN) {
     throw new Error('Invalid site ID');
   }
@@ -284,7 +444,7 @@ export async function updateLunarSite(
   const clean = sanitizeSiteInput(input);
 
   try {
-    await updateDoc(doc(db, 'users', userId, 'sites', siteId), {
+    await updateDoc(doc(dbRef, 'users', userId, 'sites', siteId), {
       ...clean,
       updatedAt: serverTimestamp(),
     });
@@ -294,13 +454,14 @@ export async function updateLunarSite(
 }
 
 export async function deleteLunarSite(userId: string, siteId: string): Promise<void> {
+  const dbRef = requireFirestore();
   if (!SITE_CONSTRAINTS.ID_PATTERN.test(siteId) || siteId.length > SITE_CONSTRAINTS.ID_MAX_LEN) {
     throw new Error('Invalid site ID');
   }
   const path = `users/${userId}/sites/${siteId}`;
 
   try {
-    await deleteDoc(doc(db, 'users', userId, 'sites', siteId));
+    await deleteDoc(doc(dbRef, 'users', userId, 'sites', siteId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }

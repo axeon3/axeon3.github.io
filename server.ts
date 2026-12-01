@@ -1,4 +1,5 @@
 import express from 'express';
+import net from 'net';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -209,12 +210,166 @@ function assertAllowedUpstreamUrl(rawUrl: string): string {
   return parsed.toString();
 }
 
+// Trusted Cloudflare edge IPv4 & IPv6 CIDR ranges (keep synced via https://www.cloudflare.com/ips/)
+const CLOUDFLARE_IPV4_CIDRS = [
+  '173.245.48.0/20',
+  '103.21.244.0/22',
+  '103.22.200.0/22',
+  '103.31.4.0/22',
+  '141.101.64.0/18',
+  '108.162.192.0/18',
+  '190.93.240.0/20',
+  '188.114.96.0/20',
+  '197.234.240.0/22',
+  '198.41.128.0/17',
+  '162.158.0.0/15',
+  '104.16.0.0/13',
+  '104.24.0.0/14',
+  '172.64.0.0/13',
+  '131.0.72.0/22',
+] as const;
+
+const CLOUDFLARE_IPV6_CIDRS = [
+  '2400:cb00::/32',
+  '2606:4700::/32',
+  '2803:f800::/32',
+  '2405:b500::/32',
+  '2405:8100::/32',
+  '2a06:98c0::/29',
+  '2c0f:f248::/32',
+] as const;
+
+const INTERNAL_PROXY_CIDRS = [
+  // loopback
+  '127.0.0.0/8',
+  '::1/128',
+  // link-local (e.g. Cloud Run / GFE sidecar hops)
+  '169.254.0.0/16',
+  'fe80::/10',
+  // RFC1918 / RFC4193 private reverse-proxy hops
+  '10.0.0.0/8',
+  '172.16.0.0/12',
+  '192.168.0.0/16',
+  'fc00::/7',
+] as const;
+
+function buildSubnetBlockList(cidrs: readonly string[]): net.BlockList {
+  const list = new net.BlockList();
+  for (const cidr of cidrs) {
+    const [rawAddr, rawPrefix] = cidr.trim().split('/');
+    const addr = rawAddr?.trim() || '';
+    const prefix = Number(rawPrefix);
+    const ver = net.isIP(addr);
+    if (ver === 4 && Number.isInteger(prefix) && prefix >= 0 && prefix <= 32) {
+      list.addSubnet(addr, prefix, 'ipv4');
+    } else if (ver === 6 && Number.isInteger(prefix) && prefix >= 0 && prefix <= 128) {
+      list.addSubnet(addr, prefix, 'ipv6');
+    }
+  }
+  return list;
+}
+
+const extraCloudflareCidrs = (process.env.CLOUDFLARE_EXTRA_CIDRS || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+const cloudflareBlockList = buildSubnetBlockList([
+  ...CLOUDFLARE_IPV4_CIDRS,
+  ...CLOUDFLARE_IPV6_CIDRS,
+  ...extraCloudflareCidrs,
+]);
+const internalProxyBlockList = buildSubnetBlockList(INTERNAL_PROXY_CIDRS);
+
+function normalizeIp(raw: string | undefined | null): string | null {
+  if (!raw) return null;
+  let candidate = raw.trim();
+  if (!candidate) return null;
+  if (candidate.startsWith('[') && candidate.includes(']')) {
+    candidate = candidate.slice(1, candidate.indexOf(']'));
+  }
+  if (candidate.toLowerCase().startsWith('::ffff:')) {
+    const mappedV4 = candidate.slice(7);
+    if (net.isIP(mappedV4) === 4) {
+      return mappedV4;
+    }
+  }
+  const ver = net.isIP(candidate);
+  if (ver === 4) return candidate;
+  if (ver === 6) return candidate.toLowerCase();
+  return null;
+}
+
+function isIpInBlockList(ip: string, list: net.BlockList): boolean {
+  const ver = net.isIP(ip);
+  if (ver === 4) return list.check(ip, 'ipv4');
+  if (ver === 6) return list.check(ip, 'ipv6');
+  return false;
+}
+
+/**
+ * Equivalent of Nginx `real_ip_header CF-Connecting-IP; real_ip_recursive on; set_real_ip_from ...`:
+ * Walks internal reverse-proxy hops right-to-left and ONLY trusts `CF-Connecting-IP` when the
+ * verified external edge hop belongs to Cloudflare's IPv4/IPv6 ranges, preventing direct-origin
+ * header spoofing while restoring real visitor IPs behind Cloudflare (+ Cloud Run / local Nginx).
+ */
+export function resolveRealClientIp(req: express.Request): { ip: string; viaCloudflare: boolean } {
+  const socketIp = normalizeIp(req.socket?.remoteAddress);
+  const rawXff = req.headers['x-forwarded-for'];
+  const xffHeader = Array.isArray(rawXff) ? rawXff.join(',') : rawXff || '';
+  const xffIps = xffHeader
+    .split(',')
+    .map((part) => normalizeIp(part))
+    .filter((ip): ip is string => ip !== null);
+
+  const hops = socketIp ? [...xffIps, socketIp] : [...xffIps];
+  if (hops.length === 0) {
+    return { ip: 'unknown', viaCloudflare: false };
+  }
+
+  // Strip trusted internal proxy hops from right to left (loopback / link-local / private LB)
+  let idx = hops.length - 1;
+  while (idx >= 0 && isIpInBlockList(hops[idx], internalProxyBlockList)) {
+    idx -= 1;
+  }
+
+  // All hops were internal (e.g. localhost dev)
+  if (idx < 0) {
+    return { ip: hops[0], viaCloudflare: false };
+  }
+
+  const edgePeer = hops[idx];
+  if (isIpInBlockList(edgePeer, cloudflareBlockList)) {
+    const rawCfIp = req.headers['cf-connecting-ip'];
+    const cfHeaderVal = Array.isArray(rawCfIp) ? rawCfIp[0] : rawCfIp;
+    const verifiedVisitorIp = normalizeIp(cfHeaderVal);
+    if (verifiedVisitorIp) {
+      return { ip: verifiedVisitorIp, viaCloudflare: true };
+    }
+
+    // Fallback recursive X-Forwarded-For walk across trusted Cloudflare + internal hops
+    while (
+      idx >= 0 &&
+      (isIpInBlockList(hops[idx], cloudflareBlockList) ||
+        isIpInBlockList(hops[idx], internalProxyBlockList))
+    ) {
+      idx -= 1;
+    }
+    return { ip: idx >= 0 ? hops[idx] : edgePeer, viaCloudflare: true };
+  }
+
+  // Request did NOT transit Cloudflare: ignore any spoofed CF-Connecting-IP header
+  return { ip: edgePeer, viaCloudflare: false };
+}
+
 const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
 
 function createApiRateLimiter(maxRequests: number, windowMs: number) {
   return (req: express.Request, res: express.Response, next: express.NextFunction) => {
     const now = Date.now();
-    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    const clientIp =
+      (typeof res.locals.clientIp === 'string' && res.locals.clientIp) ||
+      resolveRealClientIp(req).ip;
     const bucketKey = `${clientIp}:${req.path.startsWith('/wmts') ? 'wmts' : 'api'}`;
     const existing = rateLimitStore.get(bucketKey);
 
@@ -439,11 +594,23 @@ function buildMissionCZML() {
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  app.set('trust proxy', [
+    'loopback',
+    'linklocal',
+    'uniquelocal',
+    ...CLOUDFLARE_IPV4_CIDRS,
+    ...CLOUDFLARE_IPV6_CIDRS,
+    ...extraCloudflareCidrs,
+  ]);
   app.use(express.json({ limit: '64kb' }));
 
-  // Transport & HTTP security headers
+  // Restore verified real visitor IP (Cloudflare CF-Connecting-IP + recursive CIDR validation)
+  // and set transport & HTTP security headers
   app.use((req, res, next) => {
+    const resolvedIp = resolveRealClientIp(req);
+    res.locals.clientIp = resolvedIp.ip;
+    res.locals.viaCloudflare = resolvedIp.viaCloudflare;
+
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
@@ -454,9 +621,19 @@ async function startServer() {
     next();
   });
 
-  // Defensive input sanity + sliding-window API rate limiting
+  // Defensive input sanity (ARTEX trap trigger) + sliding-window API rate limiting
   app.use('/api', (req, res, next) => {
     if (/(\.\.|%2e%2e|\0|%00|<script)/i.test(req.originalUrl)) {
+      console.warn(
+        JSON.stringify({
+          event: 'artex_trap',
+          clientIp: res.locals.clientIp || 'unknown',
+          viaCloudflare: Boolean(res.locals.viaCloudflare),
+          method: req.method,
+          path: req.originalUrl.slice(0, 256),
+          ts: new Date().toISOString(),
+        })
+      );
       res.status(400).json({ error: 'Rejected malformed request sequence' });
       return;
     }
@@ -1076,6 +1253,57 @@ async function startServer() {
     }
   });
 
+  // 6b. Public Firebase Web SDK Configuration (Runtime Secret Manager / Env Injection; no static firebase-applet-config.json)
+  app.get('/api/auth/firebase-config', (_req, res) => {
+    const apiKey = (
+      process.env.FIREBASE_API_KEY ||
+      process.env.VITE_FIREBASE_API_KEY ||
+      ''
+    ).trim();
+    const projectId = (
+      process.env.FIREBASE_PROJECT_ID ||
+      process.env.VITE_FIREBASE_PROJECT_ID ||
+      'gen-lang-client-0427491063'
+    ).trim();
+    const authDomain = (
+      process.env.FIREBASE_AUTH_DOMAIN ||
+      process.env.VITE_FIREBASE_AUTH_DOMAIN ||
+      `${projectId}.firebaseapp.com`
+    ).trim();
+    const appId = (process.env.FIREBASE_APP_ID || process.env.VITE_FIREBASE_APP_ID || '').trim();
+    const storageBucket = (
+      process.env.FIREBASE_STORAGE_BUCKET ||
+      process.env.VITE_FIREBASE_STORAGE_BUCKET ||
+      `${projectId}.firebasestorage.app`
+    ).trim();
+    const messagingSenderId = (
+      process.env.FIREBASE_MESSAGING_SENDER_ID ||
+      process.env.VITE_FIREBASE_MESSAGING_SENDER_ID ||
+      ''
+    ).trim();
+    const firestoreDatabaseId = (
+      process.env.FIREBASE_FIRESTORE_DATABASE_ID ||
+      process.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID ||
+      '(default)'
+    ).trim();
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      configured: Boolean(apiKey),
+      config: apiKey
+        ? {
+            apiKey,
+            authDomain,
+            projectId,
+            ...(appId ? { appId } : {}),
+            ...(storageBucket ? { storageBucket } : {}),
+            ...(messagingSenderId ? { messagingSenderId } : {}),
+            firestoreDatabaseId,
+          }
+        : null,
+    });
+  });
+
   // 7. Real Backend Pipeline, Security Posture & LRU Cache Telemetry
   app.get('/api/health/telemetry', (_req, res) => {
     res.json({
@@ -1085,6 +1313,18 @@ async function startServer() {
       securityPosture: {
         xPoweredByDisabled: true,
         trustProxyEnabled: true,
+        cloudflareRealIp: {
+          header: 'CF-Connecting-IP',
+          recursive: true,
+          trustedIpv4Cidrs: CLOUDFLARE_IPV4_CIDRS.length,
+          trustedIpv6Cidrs: CLOUDFLARE_IPV6_CIDRS.length,
+          extraCidrs: extraCloudflareCidrs.length,
+        },
+        artexDefense: {
+          apiSequenceTrap: true,
+          edgeBanAction: 'cloudflare-artex (Zone Firewall Access Rules)',
+          hostAuditRules: '99-artex-web-exec.rules (immutable -e 2)',
+        },
         jsonBodyLimit: '64kb',
         apiRateLimiterActive: true,
         upstreamHttpsAllowlist: Array.from(ALLOWED_UPSTREAM_HOSTS),
@@ -1096,7 +1336,8 @@ async function startServer() {
           policyAllowlistCount: Object.keys(DYNAMIC_SCOPE_POLICY).length,
           roles: ['observer', 'operator', 'admin'],
         },
-        webApiKeyPolicy: 'Restrict by HTTP referrer & API scope in Google Cloud Console',
+        webApiKeyPolicy:
+          'Rotated Web API key (firebase-applet-config.json purged); locked to Cloud Run referrer & Identity Toolkit + Token Service APIs',
       },
       caches: {
         wmts: wmtsCache.stats(),
@@ -1184,4 +1425,6 @@ export class ErrorOverlay extends HTMLElement {}
   });
 }
 
-startServer();
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  startServer();
+}

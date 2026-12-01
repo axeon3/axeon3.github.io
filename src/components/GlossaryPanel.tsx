@@ -20,8 +20,8 @@ const TAB_NAMES_SIMPLE: Partial<Record<InspectorTab, string>> = {
   ephemeris: 'Sun & Comms',
   czml: 'Flight Path',
   pds: 'Moon Data',
-  drive: 'Google Drive',
-  gmail: 'Gmail',
+  saved: 'Saved Spots',
+  compliance: 'Audit & Security',
 };
 
 const TAB_NAMES_TECH: Partial<Record<InspectorTab, string>> = {
@@ -30,8 +30,8 @@ const TAB_NAMES_TECH: Partial<Record<InspectorTab, string>> = {
   ephemeris: 'Ephemeris',
   czml: 'CZML',
   pds: 'PDS ODE',
-  drive: 'Drive',
-  gmail: 'Gmail',
+  saved: 'Saved Sites',
+  compliance: 'Compliance',
 };
 
 export function GlossaryPanel({ simpleMode, onJumpToTab }: GlossaryPanelProps) {

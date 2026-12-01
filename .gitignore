@@ -10,7 +10,7 @@ serviceAccountKey.json
 *service-account*.json
 *serviceAccount*.json
 credentials*.json
+firebase-applet-config.json
 *.pem
 *.key
 *.p12
-

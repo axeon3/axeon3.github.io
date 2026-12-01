@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { User, onAuthStateChanged } from 'firebase/auth';
+import { User } from 'firebase/auth';
 import {
   BasemapMode,
   CLPSMission,
@@ -8,7 +8,7 @@ import {
 } from './data/clpsMissions';
 import {
   SavedLunarSite,
-  auth,
+  onFirebaseAuthStateChanged,
   subscribeSavedSites,
   syncUserPrivateProfile,
 } from './firebase';
@@ -95,7 +95,7 @@ export default function App() {
   const [firebaseSyncError, setFirebaseSyncError] = useState<string | null>(null);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (user) => {
+    const unsub = onFirebaseAuthStateChanged((user) => {
       setFirebaseUser(user);
       setFirebaseAuthReady(true);
       setFirebaseSyncError(null);
@@ -362,6 +362,9 @@ export default function App() {
         onResetGlobe={handleResetGlobe}
         simpleMode={simpleMode}
         onToggleSimpleMode={() => setSimpleMode((prev) => !prev)}
+        firebaseUser={firebaseUser}
+        firebaseAuthReady={firebaseAuthReady}
+        savedCount={savedSites.length}
       />
 
       {/* Main Unobstructed 3D Viewport Stage */}

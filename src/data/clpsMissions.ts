@@ -2,7 +2,16 @@ export type MissionOutcome = 'nominal' | 'tipped' | 'aborted' | 'planned';
 
 export type BasemapMode = 'wac' | 'lola' | 'hazard' | 'quantized';
 
-export type InspectorTab = 'telemetry' | 'matrix' | 'ephemeris' | 'czml' | 'pds' | 'drive' | 'gmail' | 'compliance' | 'thank-you';
+export type InspectorTab =
+  | 'telemetry'
+  | 'matrix'
+  | 'ephemeris'
+  | 'czml'
+  | 'pds'
+  | 'saved'
+  | 'glossary'
+  | 'compliance'
+  | 'thank-you';
 
 export interface TelemetryPoint {
   x: number;

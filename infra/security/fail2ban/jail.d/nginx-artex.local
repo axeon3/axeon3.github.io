@@ -1,0 +1,12 @@
+# /etc/fail2ban/jail.d/nginx-artex.local
+# Requires Cloudflare real visitor IP restoration (cloudflare-real-ip.conf) so <ip> is the
+# true client IP rather than a Cloudflare edge PoP address.
+# Validate & reload: fail2ban-client -t && systemctl restart fail2ban
+
+[nginx-artex]
+enabled = true
+filter = nginx-artex
+logpath = /var/log/nginx/artex-trap.log
+maxretry = 1
+bantime = 86400
+action = cloudflare-artex[zone="YOUR_ZONE_ID", token="YOUR_API_TOKEN"]
