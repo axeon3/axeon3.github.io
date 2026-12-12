@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -118,6 +119,16 @@
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#89b4fa]/15 text-[#89b4fa] border border-[#89b4fa]/30">
                 @axeon3
               </span>
+              <a href="mailto:axeonetwothree@gmail.com"
+                 class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#a6e3a1]/15 text-[#a6e3a1] border border-[#a6e3a1]/30 hover:border-[#a6e3a1] transition">
+                <i data-lucide="mail" class="w-3 h-3"></i>
+                <span>axeonetwothree@gmail.com</span>
+              </a>
+              <a href="mailto:a@axeon3.com"
+                 class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#11111b] text-[#cdd6f4] border border-[#313244] hover:border-[#89b4fa] transition">
+                <i data-lucide="mail-check" class="w-3 h-3 text-[#89b4fa]"></i>
+                <span>a@axeon3.com</span>
+              </a>
             </div>
             <p class="text-sm sm:text-base text-[#a6adc8] mt-1.5 max-w-2xl">
               Independent Software &amp; Infrastructure Engineer · Systems Architect · Dynamic Coordination &amp; Architecture (<span class="text-[#cdd6f4] font-medium">Team Axe</span>)
@@ -125,9 +136,9 @@
             <div class="flex flex-wrap items-center gap-2 mt-3 text-xs text-[#a6adc8]">
               <span class="px-2 py-0.5 rounded bg-[#11111b] border border-[#313244]">Post-Quantum Cryptography (FIPS 203/204)</span>
               <span class="px-2 py-0.5 rounded bg-[#11111b] border border-[#313244]">Multi-Agent (A2A / MCP)</span>
-              <span class="px-2 py-0.5 rounded bg-[#11111b] border border-[#313244]">DevSecOps &amp; CI/CD</span>
-              <span class="px-2 py-0.5 rounded bg-[#11111b] border border-[#313244]">Aerospace &amp; Lunar Telemetry</span>
-              <span class="px-2 py-0.5 rounded bg-[#11111b] border border-[#313244]">NLP / NMT Research</span>
+              <span class="px-2 py-0.5 rounded bg-[#11111b] border border-[#313244]">DevSecOps &amp; ARTEX SOAR</span>
+              <span class="px-2 py-0.5 rounded bg-[#11111b] border border-[#313244]">Aerospace, Lunar &amp; NEO Telemetry</span>
+              <span class="px-2 py-0.5 rounded bg-[#11111b] border border-[#313244]">NLP / NMT &amp; State Trees</span>
             </div>
           </div>
         </div>
@@ -163,7 +174,7 @@
       <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
         <div class="relative flex-1 max-w-xl">
           <i data-lucide="search" class="w-4 h-4 text-[#a6adc8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="text" placeholder="Filter links, repositories, PQC modules, apps, or tags..."
+          <input id="searchInput" type="text" placeholder="Filter links, repositories, PQC modules, NEO simulators, apps, or tags..."
                  class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#1e1e2e] border border-[#313244] text-sm text-[#cdd6f4] placeholder-[#6c7086] focus:outline-none focus:border-[#89b4fa] transition" />
           <button id="clearSearchBtn" type="button" aria-label="Clear search"
                   class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#a6adc8] hover:text-[#cdd6f4] cursor-pointer">
@@ -179,10 +190,14 @@
       <div id="categoryTabs" class="flex flex-wrap gap-2" role="tablist" aria-label="Link categories">
         <button type="button" data-cat="all" class="cat-btn pill-active px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer">All Links</button>
         <button type="button" data-cat="pqc" class="cat-btn pill-inactive px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer">Post-Quantum Crypto</button>
+        <button type="button" data-cat="agents" class="cat-btn pill-inactive px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer">Multi-Agent &amp; MCP</button>
+        <button type="button" data-cat="planetary" class="cat-btn pill-inactive px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer">Planetary Defense &amp; NEO</button>
+        <button type="button" data-cat="security" class="cat-btn pill-inactive px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer">Security &amp; Infra</button>
         <button type="button" data-cat="apps" class="cat-btn pill-inactive px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer">Apps &amp; Live Sites</button>
         <button type="button" data-cat="repos" class="cat-btn pill-inactive px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer">GitHub Repos</button>
         <button type="button" data-cat="forks" class="cat-btn pill-inactive px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer">Forks &amp; Security</button>
         <button type="button" data-cat="teamaxe" class="cat-btn pill-inactive px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer">Team Axe &amp; NASA</button>
+        <button type="button" data-cat="research" class="cat-btn pill-inactive px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer">Research &amp; Standards</button>
         <button type="button" data-cat="community" class="cat-btn pill-inactive px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer">Community &amp; PRs</button>
         <button type="button" data-cat="contact" class="cat-btn pill-inactive px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer">Contact &amp; Channels</button>
       </div>
@@ -502,7 +517,7 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         title: 'FastAPI Envelope & Conjunction Verifier (backend/)',
         url: 'https://cryptography.io/en/latest/hazmat/primitives/asymmetric/mldsa/',
         displayUrl: 'backend/app/crypto/{envelope.py,hybrid_auth.py}',
-        description: 'Python HybridEnvelopeCrypto (CRC32C KMS decapsulation + HKDF-SHA256 + AES-256-GCM AAD path binding), strict AND-combiner Ed25519 + ML-DSA-65 request auth, and adversarial pytest suite.',
+        description: 'Python HybridEnvelopeCrypto (CRC32C KMS decapsulation + HKDF-SHA256 + AES-256-GCM AAD path binding), strict AND-combiner Ed25519 + ML-DSA-65 request auth with runtime SHA-256 body hash, and adversarial pytest suite.',
         tags: ['Python', 'FastAPI', 'ML-DSA-65', 'pytest'],
         icon: 'lock',
         accent: '#cba6f7',
@@ -512,14 +527,260 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         id: 'pqc-rust-wasm',
         category: 'pqc',
         categoryLabel: 'Post-Quantum Crypto',
-        title: 'Rust WebAssembly Client & TS Wrapper (wasm-client/)',
+        title: 'Rust WebAssembly Client & Workbench (wasm-client/)',
         url: 'https://github.com/RustCrypto/KEMs',
-        displayUrl: 'wasm-client/src/{lib.rs,auth.rs} + sealAndPost.ts',
-        description: 'Browser-side Rust WASM crate compiled via wasm-pack for zero-private-key client envelope sealing, 32-byte seed keygen, and canonical Ed25519 + ML-DSA-65 HTTP request signing.',
+        displayUrl: 'pqc-firestore-wasm v0.2.0 + web/index.html',
+        description: 'Browser-side Rust WASM crate compiled via wasm-pack for zero-private-key envelope sealing, 32-byte seed keygen, Ed25519 + ML-DSA-65 HTTP signing, and interactive PQC Workbench.',
         tags: ['Rust', 'WebAssembly', 'TypeScript', 'SHA-256 CI'],
         icon: 'cpu',
         accent: '#cba6f7',
         drawerTab: 'auth'
+      },
+      {
+        id: 'pqc-non-tls-ca',
+        category: 'pqc',
+        categoryLabel: 'Post-Quantum Crypto',
+        title: 'PQC Internal PKI & mTLS Gateway (Vault + NGINX)',
+        url: 'https://docs.google.com/document/d/1WjYno69KyRzfzyilqFYtfO4hfGGZW8bk_GeP80PjG0M/edit',
+        displayUrl: 'OpenSSL 3.5+ ML-DSA-65 CA · Vault 2.2+ · Postfix 3.10+',
+        description: 'Non-TLS PQC migration paths featuring ML-DSA-65 Root/Intermediate CA, Vault pki_pqc_int 24h leaf automation, NGINX X25519MLKEM768 mTLS, and hybrid Postfix inbound PQC MX.',
+        tags: ['OpenSSL 3.5', 'Vault', 'ML-DSA-65', 'mTLS'],
+        icon: 'shield-check',
+        accent: '#cba6f7'
+      },
+
+      // Multi-Agent & MCP Systems
+      {
+        id: 'agent-a2a-browser',
+        category: 'agents',
+        categoryLabel: 'Multi-Agent & MCP',
+        title: 'A2A Remote Browser (browser.axeon3.io)',
+        url: 'https://a2a-protocol.org/',
+        displayUrl: 'browser.axeon3.io · vnc.axeon3.io (Cloudflare Tunnel)',
+        description: 'Hardened non-root Playwright + Xvfb + noVNC Docker container with Cloudflare Access RS256 JWKS validation, AgentCard discovery, and INPUT_REQUIRED pause/resume.',
+        tags: ['A2A', 'Playwright', 'Cloudflare Access', 'Docker'],
+        icon: 'monitor-smartphone',
+        accent: '#89b4fa'
+      },
+      {
+        id: 'agent-axe-orchestrator',
+        category: 'agents',
+        categoryLabel: 'Multi-Agent & MCP',
+        title: 'Dynamic Multi-Agent Orchestrator (axe)',
+        url: 'https://github.com/axeon3',
+        displayUrl: 'registry.py · store.py · worker.py · orchestrator.py',
+        description: '5-module Python asyncio DAG planner (MAX_TASKS=15) with FastAPI capability registry, SQLite artifact store, HMAC-SHA256 stateless workers, and 2-tier semantic critic.',
+        tags: ['Python', 'asyncio', 'DAG', 'HMAC-SHA256'],
+        icon: 'network',
+        accent: '#89b4fa'
+      },
+      {
+        id: 'agent-seleneops',
+        category: 'agents',
+        categoryLabel: 'Multi-Agent & MCP',
+        title: 'SeleneOps & MissionOps Orchestrator',
+        url: 'https://github.com/teamaxe/lunar',
+        displayUrl: 'A2A / MCP Lunar Mission Ops Sub-Agent',
+        description: 'Specialized lunar mission operations and orbital telemetry sub-agent refactored for A2A/MCP orchestration with JPL Horizons and NASA PDS API schemas.',
+        tags: ['SeleneOps', 'A2A', 'MCP', 'NASA PDS'],
+        icon: 'orbit',
+        accent: '#94e2d5'
+      },
+      {
+        id: 'agent-pqc-mcp',
+        category: 'agents',
+        categoryLabel: 'Multi-Agent & MCP',
+        title: 'PQC Firestore MCP Server (pqc-mcp)',
+        url: 'https://modelcontextprotocol.io/',
+        displayUrl: 'pqc_firestore_mcp.py · stdio & streamable-http',
+        description: 'MCP server wrapping /v1/firestore/seal and HMAC-SHA256 blind-index queries for Antigravity LocalAgentConfig with X25519MLKEM768 TLS/mTLS.',
+        tags: ['MCP', 'PQC', 'Blind Index', 'Antigravity'],
+        icon: 'server',
+        accent: '#cba6f7'
+      },
+      {
+        id: 'agent-neo-mcp',
+        category: 'agents',
+        categoryLabel: 'Multi-Agent & MCP',
+        title: 'NEO Telemetry MCP & WhatsApp AI Studio Bridge',
+        url: 'https://ai.google.dev/',
+        displayUrl: 'neo-mcp/server.py · aistudio_whatsapp_mcp_bridge.py',
+        description: 'Streamable HTTP NEO Telemetry MCP server for Gemini Developer Mode, plus Google AI Studio to Meta WhatsApp Cloud API MCP bridge and Chatbot Basics Lab.',
+        tags: ['FastMCP', 'Gemini', 'WhatsApp', 'Genkit'],
+        icon: 'bot',
+        accent: '#a6e3a1'
+      },
+      {
+        id: 'agent-skills-manager',
+        category: 'agents',
+        categoryLabel: 'Multi-Agent & MCP',
+        title: 'Skills Manager UI & Antigravity Tool-Search',
+        url: 'https://axeon3.github.io/axeon3.io/',
+        displayUrl: 'skills-manager.html · tool-search SKILL.md',
+        description: 'Interactive web UI to search/filter skills, toggle enabled state, lint YAML frontmatter, and import/export .md files alongside zero-PII Antigravity MCP allowlists.',
+        tags: ['Skills UI', 'YAML', 'Antigravity', 'MCP'],
+        icon: 'sliders-horizontal',
+        accent: '#89b4fa'
+      },
+
+      // Planetary Defense & NEO Simulators
+      {
+        id: 'neo-autoevaderocks',
+        category: 'planetary',
+        categoryLabel: 'Planetary Defense & NEO',
+        title: 'Autonomous Asteroid Evasion HUD (autoevaderocks v1)',
+        url: 'https://docs.google.com/spreadsheets/d/1OJYv4XGqCwcet_YiP6W_HoWC6LDYqPsadZqRGYsuUyM/edit',
+        displayUrl: 'asteroid_evasion_simulator.html · evasion_solver.py',
+        description: '21-NEO catalog (Dec 2026 CNEOS targets + Didymos/Dimorphos) with Foster/Alfano Pc integration, exact Tsiolkovsky displacement, finite-burn Newton-Raphson solver, and AUTO-GNC.',
+        tags: ['HTML5 Canvas', 'Python', 'CNEOS', 'AUTO-GNC'],
+        icon: 'crosshair',
+        accent: '#fab387'
+      },
+      {
+        id: 'neo-glossary-sheet',
+        category: 'planetary',
+        categoryLabel: 'Planetary Defense & NEO',
+        title: 'Asteroid Evasion Simulator — RF & Defense Glossary',
+        url: 'https://docs.google.com/spreadsheets/d/1OJYv4XGqCwcet_YiP6W_HoWC6LDYqPsadZqRGYsuUyM/edit',
+        displayUrl: 'Google Sheets · Chained 18-Step Dependency Matrix',
+        description: 'Chained 18-step RF link-budget and planetary defense dependency glossary powering autoevaderocks v1 and mission_calibration.py.',
+        tags: ['Google Sheets', 'RF Link Budget', 'DTE'],
+        icon: 'table',
+        accent: '#a6e3a1'
+      },
+      {
+        id: 'neo-pha-visualizer',
+        category: 'planetary',
+        categoryLabel: 'Planetary Defense & NEO',
+        title: '5-PHA Orbital, Deflection & Close-Approach Visualizer',
+        url: 'https://cneos.jpl.nasa.gov/',
+        displayUrl: 'pha_visualizer.html (#181825 Zero-SVG HUD)',
+        description: 'Interactive orbital HUD featuring 2026 PDC27, 65803 Didymos/Dimorphos (Post-Hera), Apophis, Ryugu, and Bennu with B-Plane & finite-burn Tsiolkovsky drawer.',
+        tags: ['2026 PDC27', 'Apophis', 'B-Plane', 'Canvas'],
+        icon: 'orbit',
+        accent: '#fab387'
+      },
+      {
+        id: 'neo-hera-didymos',
+        category: 'planetary',
+        categoryLabel: 'Planetary Defense & NEO',
+        title: 'ESA Hera – Didymos / Dimorphos Proximity Visualizer',
+        url: 'https://www.esa.int/Space_Safety/Hera',
+        displayUrl: 'hera_didymos_visualizer.html · build_didymos_czml.py',
+        description: 'Proximity operations visualizer covering ECP/DCP/PDP phases, Juventas & Milani CubeSats, live JPL Horizons telemetry, and Moon-centered CZML 1.0 injection.',
+        tags: ['ESA Hera', 'Didymos', 'CZML', 'Horizons'],
+        icon: 'satellite',
+        accent: '#94e2d5'
+      },
+      {
+        id: 'neo-dart-explorer',
+        category: 'planetary',
+        categoryLabel: 'Planetary Defense & NEO',
+        title: 'NASA DART Kinetic Impact Simulator & Explorer',
+        url: 'https://science.nasa.gov/mission/dart/',
+        displayUrl: 'dart_mission_simulator.html · Makadia et al. (2026)',
+        description: 'DART kinetic impact simulator and mission explorer standardized on Makadia et al. (2026) beta/mass baselines with live NAIF SPICE IDs and research report.',
+        tags: ['NASA DART', 'SPICE', 'Kinetic Impact'],
+        icon: 'zap',
+        accent: '#89b4fa'
+      },
+      {
+        id: 'neo-pha-dashboard',
+        category: 'planetary',
+        categoryLabel: 'Planetary Defense & NEO',
+        title: 'PHA Planetary Defense Dashboard & Öpik B-Plane',
+        url: 'https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html',
+        displayUrl: 'pha_trajectory_bplane.html · NAIF/SPICE Lookup',
+        description: 'In-browser deflection dashboard with synchronized 65%/35% Heliocentric Orbit & Öpik B-Plane canvases, epoch scrubber, 2026 PDC27 & ESA Hera presets, and Plain English mode.',
+        tags: ['CNEOS', 'Öpik B-Plane', '2026 PDC27', 'Dashboard'],
+        icon: 'radar',
+        accent: '#fab387'
+      },
+
+      // Security & Infrastructure
+      {
+        id: 'sec-artex-soar',
+        category: 'security',
+        categoryLabel: 'Security & Infra',
+        title: 'ARTEX Active Edge Banning & SOAR (Case Study 3)',
+        url: 'https://github.com/axeon3/neo',
+        displayUrl: 'nginx-artex.local · cloudflare-artex-soar.conf · Vector',
+        description: 'NGINX canary traps restoring CF-Connecting-IP across Cloudflare CIDRs, Fail2ban active edge banning, immutable auditd, Vector SIEM, and Sigma burst detection.',
+        tags: ['SOAR', 'Fail2ban', 'Cloudflare', 'Vector SIEM'],
+        icon: 'shield-ban',
+        accent: '#fab387'
+      },
+      {
+        id: 'sec-dns-scanner',
+        category: 'security',
+        categoryLabel: 'Security & Infra',
+        title: 'Axeon3 Network, DNS & OpenSSL 3.5 Scanner',
+        url: 'https://axeon3.com',
+        displayUrl: 'index.html · worker.js · axeon3-openssl-audit.sh · audit_runner.py',
+        description: 'Midnight-navy DoH/CT/header scanner with Cloudflare Worker proxy, Web Crypto SHA-256 verifier, DKIM DoH auditor, and X25519MLKEM768 / OCSP stapling probe.',
+        tags: ['DNSSEC', 'DoH', 'OpenSSL 3.5', 'Cloudflare Worker'],
+        icon: 'scan-line',
+        accent: '#89b4fa'
+      },
+      {
+        id: 'sec-telemetry-workspace',
+        category: 'security',
+        categoryLabel: 'Security & Infra',
+        title: 'Axeon3 Security Audit & Telemetry Workspace',
+        url: 'https://axeon3.com',
+        displayUrl: 'Axeon3-telemetry.html · FastAPI STARTTLS Inspector',
+        description: 'Single-page #181825 DNS/MX/SPF/DMARC/CAA/MTA-STS DoH audit dashboard with optional local FastAPI backend for HTTP security headers and STARTTLS/port 995 TLS inspection.',
+        tags: ['MTA-STS', 'DMARC', 'STARTTLS', 'FastAPI'],
+        icon: 'activity',
+        accent: '#a6e3a1'
+      },
+      {
+        id: 'sec-dns-migration-pulsewatch',
+        category: 'security',
+        categoryLabel: 'Security & Infra',
+        title: 'DNS Migration Assistant & PulseWatch Tracker',
+        url: 'https://axeon3.com',
+        displayUrl: 'Cloudflare NS Swap · PulseWatch LED Probe',
+        description: 'Single-page registrar migration & Cloudflare nameserver swap manager paired with PulseWatch URL/API reachability tracker with traffic-light LEDs.',
+        tags: ['Cloudflare', 'DNS', 'PulseWatch', 'Monitoring'],
+        icon: 'radio',
+        accent: '#94e2d5'
+      },
+      {
+        id: 'sec-mta-sts-doc',
+        category: 'security',
+        categoryLabel: 'Security & Infra',
+        title: 'axeon3.com MTA-STS, DNS & PQC MX Setup Guide',
+        url: 'https://docs.google.com/document/d/1WjYno69KyRzfzyilqFYtfO4hfGGZW8bk_GeP80PjG0M/edit',
+        displayUrl: 'Google Docs · Strict DMARC + Firebase MTA-STS',
+        description: 'Complete hardening spec for axeon3.com covering Firebase Hosting MTA-STS enforcement, strict SPF/DKIM/DMARC, CAA, and inbound PQC MX.',
+        tags: ['Google Docs', 'MTA-STS', 'DMARC', 'PQC MX'],
+        icon: 'file-text',
+        accent: '#89b4fa'
+      },
+      {
+        id: 'sec-material-oss-scanner',
+        category: 'security',
+        categoryLabel: 'Security & Infra',
+        title: 'Google Material & OSS Compliance Scanners',
+        url: 'https://github.com/axeon3/1',
+        displayUrl: 'google_material_scanner.py · SPDX v3.29.0 Scanner',
+        description: 'SHA-pinned GitHub Action scanning repos for exposed API keys/credentials with SARIF export, plus interactive SPDX v3.29.0 OSS & copyright compliance scanner.',
+        tags: ['SARIF', 'SPDX', 'DevSecOps', 'GitHub Actions'],
+        icon: 'file-search',
+        accent: '#cba6f7'
+      },
+      {
+        id: 'sec-webapp-deck',
+        category: 'security',
+        categoryLabel: 'Security & Infra',
+        title: 'Web App Security Presentation (7-Slide Deck)',
+        url: 'https://axeon3.github.io/axeon3.io/',
+        displayUrl: 'RFC 10024 Hybrid TLS 1.3 · CNSA 2.0 2030',
+        description: 'Interactive 7-slide #181825 presentation covering Pydantic tool schemas, RFC 10024 hybrid TLS 1.3, EPSS/CISA KEV triage, decoupled swarms, and NIST PQC.',
+        tags: ['CNSA 2.0', 'EPSS', 'Pydantic', 'Slides'],
+        icon: 'presentation',
+        accent: '#cba6f7'
       },
 
       // Apps & Live Sites
@@ -542,7 +803,7 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         title: 'Axeon3 Admin Portal',
         url: 'https://sites.google.com/view/axeon3-admin-portal',
         displayUrl: 'sites.google.com/view/axeon3-admin-portal',
-        description: 'Google Sites administration portal for Axeon3 infrastructure and Workspace operations.',
+        description: 'Google Sites administration portal for Axeon3 infrastructure, OIDC/CSE, and Workspace operations.',
         tags: ['Admin', 'Google Sites', 'Portal'],
         icon: 'layout-dashboard',
         accent: '#a6e3a1'
@@ -560,15 +821,15 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         accent: '#89b4fa'
       },
       {
-        id: 'app-lunax-dev-cloudrun',
+        id: 'app-axeon3-github-io',
         category: 'apps',
         categoryLabel: 'Apps & Live Sites',
-        title: 'LUNA-X Dev App (Cloud Run)',
-        url: 'https://ais-dev-grzbiomzlv3dutcwf63ypg-650936582116.us-east1.run.app',
-        displayUrl: 'ais-dev-...us-east1.run.app',
-        description: 'Development Cloud Run deployment for LUNA-X (us-east1).',
-        tags: ['LUNA-X', 'Cloud Run', 'Dev'],
-        icon: 'terminal',
+        title: 'axeon3.github.io',
+        url: 'https://axeon3.github.io/',
+        displayUrl: 'axeon3.github.io',
+        description: 'Primary GitHub Pages directory and portal for @axeon3.',
+        tags: ['GitHub Pages', 'Directory', 'Live'],
+        icon: 'globe',
         accent: '#89b4fa'
       },
       {
@@ -590,7 +851,7 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         title: 'axeon3.com',
         url: 'https://axeon3.com',
         displayUrl: 'axeon3.com',
-        description: 'Primary Axeon3 domain and web presence.',
+        description: 'Primary Axeon3 domain and hardened web presence.',
         tags: ['Domain', 'Squarespace', 'Live'],
         icon: 'globe',
         accent: '#89b4fa'
@@ -614,7 +875,7 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         title: 'axeon3 — Google Brand Compliance 1.0',
         url: 'https://share.gemini.google/5XTfqMaQAp0N',
         displayUrl: 'share.gemini.google/5XTfqMaQAp0N',
-        description: 'Interactive Google Brand Compliance checklist, URL scanner, and Apache 2.0 / CLA attribution tool.',
+        description: 'Interactive Google Brand Compliance checklist, Gemini Vision screenshot scanner, URL scanner, and Apache 2.0 / CLA attribution tool.',
         tags: ['Brand Compliance', 'Web App', 'Gemini'],
         icon: 'check-square',
         accent: '#a6e3a1'
@@ -688,9 +949,21 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         title: 'GitHub Profile (@axeon3)',
         url: 'https://github.com/axeon3',
         displayUrl: 'github.com/axeon3',
-        description: 'Primary GitHub profile for Acxel Rodriguez (9 public repositories, @teamaxe member).',
+        description: 'Primary GitHub profile for Acxel Rodriguez (SHA-pinned Actions enforced across all repos, @teamaxe Owner).',
         tags: ['GitHub', 'Profile'],
         icon: 'github',
+        accent: '#89b4fa'
+      },
+      {
+        id: 'repo-axeon3-github-io',
+        category: 'repos',
+        categoryLabel: 'GitHub Repos',
+        title: 'axeon3/axeon3.github.io',
+        url: 'https://github.com/axeon3/axeon3.github.io',
+        displayUrl: 'github.com/axeon3/axeon3.github.io',
+        description: 'Source repository for axeon3.github.io with SHA-pinned CodeQL, Gitleaks, Trivy, and Dependabot workflows.',
+        tags: ['GitHub Pages', 'DevSecOps', 'CI/CD'],
+        icon: 'folder-git-2',
         accent: '#89b4fa'
       },
       {
@@ -704,6 +977,18 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         tags: ['GitHub Pages', 'HTML', 'CI/CD'],
         icon: 'folder-git-2',
         accent: '#89b4fa'
+      },
+      {
+        id: 'repo-lunar',
+        category: 'repos',
+        categoryLabel: 'GitHub Repos',
+        title: 'axeon3/lunar (formerly luna-x)',
+        url: 'https://github.com/axeon3/lunar',
+        displayUrl: 'github.com/axeon3/lunar',
+        description: 'Forked LUNA-X & lunar telemetry repository with math/physics V&V, Checkov IaC scan, and SHA-pinned CI.',
+        tags: ['LUNA-X', 'Checkov', 'V&V', 'CI/CD'],
+        icon: 'moon',
+        accent: '#94e2d5'
       },
       {
         id: 'repo-neo-t',
@@ -724,8 +1009,8 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         title: 'axeon3/neo',
         url: 'https://github.com/axeon3/neo',
         displayUrl: 'github.com/axeon3/neo',
-        description: 'Core neo repository with DevSecOps CI/CD gates.',
-        tags: ['DevSecOps', 'CI/CD'],
+        description: 'Core neo repository with Syft SBOM, CodeQL, security scanners, and DevSecOps CI/CD gates.',
+        tags: ['DevSecOps', 'SBOM', 'CI/CD'],
         icon: 'git-branch',
         accent: '#89b4fa'
       },
@@ -760,8 +1045,8 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         title: 'axeon3/1',
         url: 'https://github.com/axeon3/1',
         displayUrl: 'github.com/axeon3/1',
-        description: 'Owned GitHub repository under @axeon3.',
-        tags: ['GitHub', 'Repo'],
+        description: 'NASA API & GitHub monitor (nsac.py, FastAPI dashboard) with full DevSecOps CI/CD gates.',
+        tags: ['Python', 'NASA API', 'DevSecOps'],
         icon: 'git-branch',
         accent: '#89b4fa'
       },
@@ -824,9 +1109,21 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         title: 'Team Axe Organization (@teamaxe)',
         url: 'https://github.com/teamaxe',
         displayUrl: 'github.com/teamaxe',
-        description: 'GitHub organization for Team Axe (2026 NASA Space Apps Challenge — San José).',
+        description: 'GitHub organization for Team Axe (2026 NASA Space Apps Challenge — San José; LUNA-X Best-of Recognition).',
         tags: ['Organization', 'NASA Space Apps'],
         icon: 'users',
+        accent: '#94e2d5'
+      },
+      {
+        id: 'teamaxe-spaceapps-project',
+        category: 'teamaxe',
+        categoryLabel: 'Team Axe & NASA',
+        title: 'Team Axe — NASA Space Apps 2026 Project Page',
+        url: 'https://www.spaceappschallenge.org/2026/find-a-team/axe/?tab=project',
+        displayUrl: 'spaceappschallenge.org/2026/find-a-team/axe/',
+        description: 'Official 2026 NASA Space Apps Challenge project page for Team Axe (Best-of Recognition: Best lunar landing-site safety assessment).',
+        tags: ['NASA', 'Best-of Award', 'LUNA-X'],
+        icon: 'award',
         accent: '#94e2d5'
       },
       {
@@ -836,7 +1133,7 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         title: 'teamaxe/Luna-X',
         url: 'https://github.com/teamaxe/Luna-X',
         displayUrl: 'github.com/teamaxe/Luna-X',
-        description: 'Public TypeScript/React/Vite + Firebase/Express web app for LUNA-X lunar landing site navigation.',
+        description: 'Public TypeScript/React/Vite + Firebase/Express web app for LUNA-X lunar landing site navigation & hardware protection.',
         tags: ['TypeScript', 'React', 'Firebase', 'LUNA-X'],
         icon: 'moon',
         accent: '#94e2d5'
@@ -848,9 +1145,69 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         title: 'teamaxe/lunar',
         url: 'https://github.com/teamaxe/lunar',
         displayUrl: 'github.com/teamaxe/lunar',
-        description: 'Public Python telemetry pipeline template ingesting LRO LOLA DEMs, SPICE kernels, and JPL Horizons.',
-        tags: ['Python', 'SPICE', 'LRO LOLA', 'Pipeline'],
+        description: 'Public Python telemetry pipeline & V&V suite ingesting LRO LOLA DEMs, Diviner, ChaSTE PDS4, SPICE DE440, and live JPL Horizons.',
+        tags: ['Python', 'SPICE', 'LRO LOLA', 'NASA-STD-8739.8B'],
         icon: 'satellite',
+        accent: '#94e2d5'
+      },
+      {
+        id: 'teamaxe-master-dir',
+        category: 'teamaxe',
+        categoryLabel: 'Team Axe & NASA',
+        title: 'NASA Projects, Repos & Data Directory (Doc)',
+        url: 'https://docs.google.com/document/d/1s2D61jzJJ3-28aSSFTwZ8XeG--Z_Wu45Uq6GcR9yMsM/edit',
+        displayUrl: 'Google Docs · Team Axe & Axeon3 Directory',
+        description: 'Compiled Google Doc cataloging all NASA Space Apps repositories, datasets, telemetry pipelines, and Team Axe project references.',
+        tags: ['Google Docs', 'Directory', 'NASA Data'],
+        icon: 'book-marked',
+        accent: '#94e2d5'
+      },
+      {
+        id: 'teamaxe-data-sources-doc',
+        category: 'teamaxe',
+        categoryLabel: 'Team Axe & NASA',
+        title: 'LUNA-X: Complete Project & Data Sources Doc',
+        url: 'https://docs.google.com/document/d/1uHH_pBtIUt6c9e4BdrOb2cPiytuU-ZWqyLbDUA0MJWo/edit',
+        displayUrl: 'Google Docs · LUNA-X Data Sources',
+        description: 'Master documentation of LUNA-X architecture, LRO LOLA/Diviner/ChaSTE datasets, and cited scientific sources.',
+        tags: ['Google Docs', 'LUNA-X', 'Citations'],
+        icon: 'file-text',
+        accent: '#94e2d5'
+      },
+      {
+        id: 'teamaxe-tech-doc',
+        category: 'teamaxe',
+        categoryLabel: 'Team Axe & NASA',
+        title: 'Lunar Technical Doc: Libration, Thermal & Telemetry',
+        url: 'https://docs.google.com/document/d/1kTYhx6ysOGSFWnT5E5kycy9WR4pgETwUpX5nEcQ-zgM/edit',
+        displayUrl: 'Google Docs · Libration & Thermal Architecture',
+        description: 'Deep-dive technical documentation on 360-ray horizon masking, Earth libration DTE windows, cryogenic thermal modeling, and PA421-to-ME alignment.',
+        tags: ['Google Docs', 'Thermal', 'Libration'],
+        icon: 'file-text',
+        accent: '#94e2d5'
+      },
+      {
+        id: 'teamaxe-clps2-doc',
+        category: 'teamaxe',
+        categoryLabel: 'Team Axe & NASA',
+        title: 'LUNA-X — CLPS 2.0 Selections & Enhancement Plan',
+        url: 'https://docs.google.com/document/d/1lQDUn7zjGyABMaoMGGaB6z_RSbpW9LzlL-gaHIt1FP4/edit',
+        displayUrl: 'Google Docs · CLPS 2.0 ($10B IDIQ) Plan',
+        description: 'Integration plan for NASA CLPS 2.0 (8 prime vendors, 16 missions) and RFC-2026-CLPS-v1.0 verification schemas.',
+        tags: ['CLPS 2.0', 'Google Docs', 'Verification'],
+        icon: 'file-check',
+        accent: '#94e2d5'
+      },
+      {
+        id: 'teamaxe-pitch-deck',
+        category: 'teamaxe',
+        categoryLabel: 'Team Axe & NASA',
+        title: 'Team Axe — LUNA-X (7-Slide Pitch Deck)',
+        url: 'https://docs.google.com/presentation/d/1hAlQoov1RemZO7jWVJWHRdGNCP-7nl6S1ZTBXHDO0K4/edit',
+        displayUrl: 'Google Slides · 7-Slide Pitch',
+        description: 'Concise 7-slide pitch presentation for LUNA-X and Team Axe.',
+        tags: ['Google Slides', 'Pitch', 'LUNA-X'],
+        icon: 'presentation',
         accent: '#94e2d5'
       },
       {
@@ -864,6 +1221,44 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         tags: ['NASA', 'Challenge #10', '2026'],
         icon: 'sparkles',
         accent: '#94e2d5'
+      },
+
+      // Research & Standards
+      {
+        id: 'res-nmt-draft',
+        category: 'research',
+        categoryLabel: 'Research & Standards',
+        title: 'IETF Draft: NMT Subword Token ID Collision',
+        url: 'https://datatracker.ietf.org/',
+        displayUrl: 'draft-rodriguez-nmt-subword-collision-00 (xml2rfc v3)',
+        description: 'Independent Internet-Draft (formerly RFC 9942) analyzing shared-vocabulary BPE/SentencePiece copy-gate failures (~20–30% leakage) and mitigation vectors.',
+        tags: ['IETF', 'NLP / NMT', 'xml2rfc', 'Research'],
+        icon: 'book-open-text',
+        accent: '#cba6f7'
+      },
+      {
+        id: 'res-eth-state-trees',
+        category: 'research',
+        categoryLabel: 'Research & Standards',
+        title: 'Ethereum State Tree Migration & PBT Research',
+        url: 'https://eips.ethereum.org/',
+        displayUrl: 'EIP-7612/7748 vs EIP-8347 · EIP-8297 PBT · BLAKE3/Poseidon2',
+        description: 'Comparative architecture research on MPT-to-binary-tree migration (online overlay vs offline BALs over eth/71), Partitioned Binary Trees, and ZK hash trade-offs.',
+        tags: ['Ethereum', 'EIP-8347', 'EIP-8297', 'ZK'],
+        icon: 'binary',
+        accent: '#89b4fa'
+      },
+      {
+        id: 'res-sha-pinning-doc',
+        category: 'research',
+        categoryLabel: 'Research & Standards',
+        title: 'Pinning GitHub Actions to a Commit SHA (Guide)',
+        url: 'https://docs.google.com/document/d/1EtOm0teBbpWDE0DbfxGhmpw5TPrZx7w1wnNaEsaRoZg/edit',
+        displayUrl: 'Google Docs · Team DevSecOps Instructions',
+        description: 'Team guide for resolving and pinning GitHub Actions to full 40-char commit SHAs to satisfy organization-wide supply-chain security policies.',
+        tags: ['GitHub Actions', 'Supply Chain', 'Google Docs'],
+        icon: 'lock-keyhole',
+        accent: '#a6e3a1'
       },
 
       // Community & PRs
@@ -930,6 +1325,18 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
         accent: '#a6e3a1'
       },
       {
+        id: 'contact-workspace-email',
+        category: 'contact',
+        categoryLabel: 'Contact & Channels',
+        title: 'Axeon3 Workspace Email',
+        url: 'mailto:a@axeon3.com',
+        displayUrl: 'a@axeon3.com',
+        description: 'Google Workspace identity and domain-hardened email address for axeon3.com.',
+        tags: ['Workspace', 'Email', 'axeon3.com'],
+        icon: 'mail-check',
+        accent: '#a6e3a1'
+      },
+      {
         id: 'contact-googlegroup',
         category: 'contact',
         categoryLabel: 'Contact & Channels',
@@ -955,13 +1362,29 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
       }
     ];
 
-    const CATEGORY_ORDER = ['pqc', 'apps', 'repos', 'forks', 'teamaxe', 'community', 'contact'];
+    const CATEGORY_ORDER = [
+      'pqc',
+      'agents',
+      'planetary',
+      'security',
+      'apps',
+      'repos',
+      'forks',
+      'teamaxe',
+      'research',
+      'community',
+      'contact'
+    ];
     const CATEGORY_TITLES = {
       pqc: 'Post-Quantum Cryptography & Firestore Stack',
+      agents: 'Multi-Agent Orchestration, A2A & MCP',
+      planetary: 'Planetary Defense & NEO Simulators',
+      security: 'Security Scanners, ARTEX SOAR & Infrastructure',
       apps: 'Apps & Live Sites',
       repos: 'GitHub Profile & Owned Repositories',
       forks: 'Forked & Security / AI Repositories',
       teamaxe: 'Team Axe & 2026 NASA Space Apps',
+      research: 'Research, IETF Drafts & Standards',
       community: 'Open-Source PRs & Discussions',
       contact: 'Contact & Team Channels'
     };
@@ -1299,3 +1722,4 @@ content-sha256:&lt;lowercase-hex-sha256-of-raw-utf8-body&gt;</pre>
   </script>
 </body>
 </html>
+```
